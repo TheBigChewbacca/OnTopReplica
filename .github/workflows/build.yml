@@ -1,0 +1,93 @@
+name: Build
+
+on:
+  push:
+    branches: [ master, main ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed to publish a GitHub Release on tag pushes
+
+# Everything here cross-compiles fine on Linux (EnableWindowsTargeting), and
+# NSIS is available from apt, so no Windows runner is needed.
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Determine version
+        id: version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/OnTopReplica/OnTopReplica.csproj)"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Building OnTopReplica $VERSION"
+
+      - name: Build solution
+        run: dotnet build src/OnTopReplica.sln -c Release -p:Version=${{ steps.version.outputs.version }}
+
+      - name: Publish portable (self-contained, single exe)
+        run: >
+          dotnet publish src/OnTopReplica/OnTopReplica.csproj -c Release -r win-x64
+          -p:Version=${{ steps.version.outputs.version }}
+          -p:SelfContained=true -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+          -p:DebugType=none
+          -o publish/installer
+
+      - name: Publish framework-dependent (needs .NET 10 Desktop Runtime)
+        run: >
+          dotnet publish src/OnTopReplica/OnTopReplica.csproj -c Release -r win-x64
+          -p:Version=${{ steps.version.outputs.version }}
+          -p:SelfContained=false -p:PublishSingleFile=true
+          -p:DebugType=none
+          -o publish/framework-dependent
+
+      - name: Build PostInstaller
+        run: dotnet build src/PostInstaller/PostInstaller.csproj -c Release -p:DebugType=none -o publish/postinstaller
+
+      - name: Build installer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nsis
+          makensis -V2 -DVERSION=${{ steps.version.outputs.version }} Installer/script.nsi
+
+      - name: Package
+        shell: bash
+        run: |
+          V=${{ steps.version.outputs.version }}
+          mkdir -p dist
+          (cd publish/installer && zip -q -r "../../dist/OnTopReplica-$V-win-x64-portable.zip" .)
+          (cd publish/framework-dependent && zip -q -r "../../dist/OnTopReplica-$V-win-x64-framework-dependent.zip" .)
+          cp "Installer/OnTopReplica-$V-Setup.exe" dist/
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+          ls -la dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OnTopReplica-${{ steps.version.outputs.version }}
+          path: dist/*
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist/*
+          --title "OnTopReplica ${{ steps.version.outputs.version }}"
+          --generate-notes

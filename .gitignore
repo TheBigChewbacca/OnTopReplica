@@ -1,9 +1,7 @@
 **/.vs/*
 **/bin/*
 **/obj/*
-**/publish/*
-Installer/OnTopReplica-Setup.exe
-src/Installer/output/*
+publish/
+Installer/*.exe
 *.user
 *.suo
-src/packages/*

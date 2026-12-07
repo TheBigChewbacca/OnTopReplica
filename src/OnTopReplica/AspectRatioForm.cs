@@ -58,6 +58,7 @@ namespace OnTopReplica {
         /// </summary>
         [Description("Sets some padding inside the form's client area that is ignored when keeping the aspect ratio."),
             Category("Appearance")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public Padding ExtraPadding {
             get {
                 return _extraPadding;

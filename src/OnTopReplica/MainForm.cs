@@ -85,17 +85,17 @@ namespace OnTopReplica {
             _startupOptions.Apply(this);
         }
 
-        protected override void OnClosing(CancelEventArgs e) {
+        protected override void OnFormClosing(FormClosingEventArgs e) {
             Log.Write("Main form closing");
-            base.OnClosing(e);
+            base.OnFormClosing(e);
 
             _msgPumpManager.Dispose();
             Program.Platform.CloseForm(this);
         }
 
-        protected override void OnClosed(EventArgs e) {
+        protected override void OnFormClosed(FormClosedEventArgs e) {
             Log.Write("Main form closed");
-            base.OnClosed(e);
+            base.OnFormClosed(e);
         }
 
         protected override void OnMove(EventArgs e) {
@@ -353,6 +353,7 @@ namespace OnTopReplica {
         /// <summary>
         /// Gets or sets the region displayed of the current thumbnail.
         /// </summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public ThumbnailRegion SelectedThumbnailRegion {
             get {
                 if (!_thumbnailPanel.IsShowingThumbnail || !_thumbnailPanel.ConstrainToRegion)

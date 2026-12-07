@@ -27,8 +27,8 @@ namespace OnTopReplica {
             this.Close();
         }
 
-        protected override void OnClosing(CancelEventArgs e) {
-            base.OnClosing(e);
+        protected override void OnFormClosing(FormClosingEventArgs e) {
+            base.OnFormClosing(e);
 
             //Ensure side panel closing code is run
             FreeSidePanel();
