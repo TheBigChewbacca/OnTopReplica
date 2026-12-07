@@ -11,10 +11,8 @@
     <StartupObject>OnTopReplica.Program</StartupObject>
     <ApplicationIcon>new-flat-icon.ico</ApplicationIcon>
     <ApplicationManifest>OnTopReplica.exe.manifest</ApplicationManifest>
-    <!-- System-DPI aware, same behavior as the original dpiAware=true manifest -->
-    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
-    <ApplicationVisualStyles>true</ApplicationVisualStyles>
-    <ApplicationUseCompatibleTextRendering>false</ApplicationUseCompatibleTextRendering>
+    <!-- DPI mode (PerMonitorV2), visual styles and text rendering are set in Program.Run(), not here:
+         these project properties only apply through ApplicationConfiguration.Initialize(). -->
 
     <!-- Legacy codebase: keep existing semantics, no nullable/implicit usings churn -->
     <LangVersion>latest</LangVersion>

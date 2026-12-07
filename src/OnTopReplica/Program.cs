@@ -23,6 +23,20 @@ namespace OnTopReplica {
         [STAThread]
         static void Main(string[] args) {
             try {
+                Run(args);
+            }
+            catch (Exception ex) {
+                //Never die silently: log, write a dump and tell the user what happened
+                ReportFatalError(ex);
+            }
+        }
+
+        static void Run(string[] args) {
+            //Must happen before any window (including message boxes) is created.
+            //Replaces the .NET Framework <System.Windows.Forms.ApplicationConfigurationSection> in app.config.
+            Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+
+            try {
                 AppPaths.SetupPaths();
             }
             catch (Exception ex) {
@@ -132,19 +146,51 @@ namespace OnTopReplica {
         }
 
         static void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e) {
-            Log.WriteException("Unhandled exception", e.ExceptionObject as Exception);
+            ReportFatalError(e.ExceptionObject);
+        }
 
+        static bool _fatalErrorReported = false;
+
+        /// <summary>
+        /// Logs a fatal error, writes a crash dump to the desktop and shows the error to the user.
+        /// </summary>
+        static void ReportFatalError(object exceptionObject) {
+            if (_fatalErrorReported)
+                return;
+            _fatalErrorReported = true;
+
+            string path = null;
+            try {
+                Log.WriteException("Unhandled exception", exceptionObject as Exception);
+                path = WriteCrashDump(exceptionObject);
+            }
+            catch (Exception dumpEx) {
+                path = "(unable to write crash dump: " + dumpEx.Message + ")";
+            }
+
+            try {
+                MessageBox.Show(
+                    string.Format("OnTopReplica crashed and has to close.{0}{0}{1}{0}{0}Crash details were saved to:{0}{2}",
+                        Environment.NewLine, exceptionObject, path),
+                    "OnTopReplica", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            catch {
+                //Nothing else we can do
+            }
+        }
+
+        static string WriteCrashDump(object exceptionObject) {
             string path = AppPaths.GenerateCrashDumpPath();
 
             using (var s = new FileStream(path, FileMode.Create)) {
                 using (var sw = new StreamWriter(s)) {
                     sw.WriteLine("OnTopReplica Dump file");
                     sw.WriteLine("This file has been created because OnTopReplica crashed.");
-                    sw.WriteLine("Please send it to lck@klopfenstein.net to help fix the bug that caused the crash.");
+                    sw.WriteLine("Please include it when reporting the problem.");
                     sw.WriteLine();
 
                     sw.WriteLine("Last exception:");
-                    sw.WriteLine(e.ExceptionObject.ToString());
+                    sw.WriteLine(Convert.ToString(exceptionObject));
                     sw.WriteLine();
 
                     sw.WriteLine("Last log entries:");
@@ -156,10 +202,21 @@ namespace OnTopReplica {
                     sw.WriteLine("OnTopReplica v.{0}", Application.ProductVersion);
                     sw.WriteLine("OS: {0}", Environment.OSVersion.ToString());
                     sw.WriteLine(".NET: {0}", Environment.Version.ToString());
-                    sw.WriteLine("DWM: {0}", WindowsFormsAero.OsSupport.IsCompositionEnabled);
+                    sw.WriteLine("DWM: {0}", SafeIsCompositionEnabled());
                     sw.WriteLine("Launch command: {0}", Environment.CommandLine);
                     sw.WriteLine("UTC time: {0} {1}", DateTime.UtcNow.ToShortDateString(), DateTime.UtcNow.ToShortTimeString());
                 }
+            }
+
+            return path;
+        }
+
+        static string SafeIsCompositionEnabled() {
+            try {
+                return WindowsFormsAero.OsSupport.IsCompositionEnabled.ToString();
+            }
+            catch (Exception ex) {
+                return "unknown (" + ex.GetType().Name + ")";
             }
         }
 
