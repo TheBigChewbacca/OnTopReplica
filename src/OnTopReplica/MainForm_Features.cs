@@ -1,9 +1,11 @@
 ﻿using OnTopReplica.Native;
+using System.ComponentModel;
 using OnTopReplica.Properties;
 using System;
 using System.Drawing;
 using System.Windows.Forms;
 using WindowsFormsAero.TaskDialog;
+using TaskDialog = WindowsFormsAero.TaskDialog.TaskDialog;
 
 namespace OnTopReplica {
     //Contains some feature implementations of MainForm
@@ -11,6 +13,7 @@ namespace OnTopReplica {
 
         #region Click forwarding
 
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool ClickForwardingEnabled {
             get {
                 return _thumbnailPanel.ReportThumbnailClicks;
@@ -38,6 +41,7 @@ namespace OnTopReplica {
 
         readonly Color DefaultNonClickTransparencyKey;
 
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool ClickThroughEnabled {
             get {
                 return _clickThrough;
@@ -101,6 +105,7 @@ namespace OnTopReplica {
 
         readonly FormBorderStyle DefaultBorderStyle; // = FormBorderStyle.Sizable; // FormBorderStyle.SizableToolWindow;
 
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool IsChromeVisible {
             get {
                 return (FormBorderStyle == DefaultBorderStyle);
@@ -139,6 +144,7 @@ namespace OnTopReplica {
         /// <summary>
         /// Gets or sets the screen position where the window is currently locked in.
         /// </summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public ScreenPosition? PositionLock {
             get {
                 return _positionLock;

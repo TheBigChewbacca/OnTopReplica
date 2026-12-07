@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Collections.Generic;
 using System.Text;
 using System.Windows.Forms;
@@ -45,6 +46,7 @@ namespace OnTopReplica {
         /// <summary>
         /// Gets or sets the region that is currently shown on the thumbnail. When set, also enables region constrain.
         /// </summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public ThumbnailRegion SelectedRegion {
             get {
                 return _currentRegion;
@@ -61,6 +63,7 @@ namespace OnTopReplica {
         /// <summary>
         /// Gets or sets whether the thumbnail is constrained to a region or not.
         /// </summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool ConstrainToRegion {
             get {
                 return _regionEnabled;
@@ -91,6 +94,7 @@ namespace OnTopReplica {
         /// <summary>
         /// Gets or sets whether the control is is "region drawing" mode and reports them via events.
         /// </summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool DrawMouseRegions {
             get {
                 return _drawMouseRegions;
@@ -122,6 +126,7 @@ namespace OnTopReplica {
         /// <summary>
         /// Gets or sets whether the control should report clicks made on the cloned thumbnail.
         /// </summary>
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool ReportThumbnailClicks {
             get;
             set;
