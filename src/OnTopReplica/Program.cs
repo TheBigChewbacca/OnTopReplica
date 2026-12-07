@@ -32,6 +32,10 @@ namespace OnTopReplica {
         }
 
         static void Run(string[] args) {
+            //Must happen before any window (including message boxes) is created.
+            //Replaces the .NET Framework <System.Windows.Forms.ApplicationConfigurationSection> in app.config.
+            Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+
             try {
                 AppPaths.SetupPaths();
             }

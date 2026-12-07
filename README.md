@@ -62,7 +62,7 @@ Submitting [issues](https://github.com/LorenzCK/OnTopReplica/issues) and other f
 1. ✅&nbsp;Update to the newest [WindowsFormsAero](https://github.com/LorenzCK/WindowsFormsAero) version.
 1. ✅&nbsp;Migrate to .NET 4.7.
 1. ✅&nbsp;Migrate to .NET 10 (SDK-style projects, GitHub Actions builds and releases).
-1. Improve/add **High DPI** support (currently system-DPI aware)!
+1. Improve/add **High DPI** support (per-monitor DPI aware, needs polish)!
 1. “Stored scenarios” that, just like stored regions, automatically clone a window (based on title or window class criteria), select a region, and set other options. Ideally to be used as Taskbar shortlinks.
 1. Move to the Windows Store, via Centennial. 🤞
 
